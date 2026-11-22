@@ -185,6 +185,12 @@
         "en": "Fiscal Data, Treasury securities auctions data"
       }
     },
+    "td_auctions": {
+      "url": "https://www.treasurydirect.gov/auctions/auction-query/",
+      "label": {
+        "en": "TreasuryDirect, auction query (announcements and results)"
+      }
+    },
     "bls_cpi": {
       "url": "https://data.bls.gov/timeseries/CUUR0000SA0",
       "label": {

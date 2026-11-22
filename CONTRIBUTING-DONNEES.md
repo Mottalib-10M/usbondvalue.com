@@ -7,7 +7,7 @@ rejouable. Rien n'est saisi à la main dans le code ni dans les pages (`CONTRIBU
 |---|---|---|---|
 | `rates.json` | taux fixes et d'inflation des I bonds depuis septembre 1998, taux EE de 1980 à aujourd'hui | `python3 -I scripts/data/build-rates.py` | TreasuryDirect : classeur `series-i-ussb-interest-rate-history.xlsx` et pages des taux EE |
 | `frozen.json` + `tests/fixtures/oracle.json` | valeurs finales des bonds arrêtés ; 93 786 valeurs de contrôle (291 tables, mars 1999 à mai 2023) | `python3 -I scripts/data/build-oracle.py` | Fiscal Data, API `v2/accounting/od/redemption_tables` |
-| `auctions.json` | dernière enchère de chaque bill, historique, enchères annoncées ; jeu de test 2023-2024 (652 enchères) avec `--fixture` | `node scripts/data/build-auctions.mjs` | Fiscal Data, API `v1/accounting/od/auctions_query` |
+| `auctions.json` | dernière enchère de chaque bill, historique, enchères annoncées ; jeu de test 2023-2024 (652 enchères) avec `--fixture` | `node scripts/data/build-auctions.mjs` | Fiscal Data, API `v1/accounting/od/auctions_query`, complété par TreasuryDirect `TA_WS/securities/announced` (Fiscal Data en retard d'un mois le 2026-11-22) |
 | `states.json` | barèmes 2026 (ou dernier publié) des 50 États et de DC, impôts locaux NYC, Portland, comtés du Maryland | `python3 scripts/data/merge-states.py` | `research/states/{A,B,C,D}.json`, relevés sur le site de chaque administration fiscale (URL et date dans chaque ligne) |
 | `params-2026.json` | règles (unités, délais, plafonds), barème fédéral 2026, exclusion études, exemples IRS, CPI-U, sources | à la main, chaque valeur avec sa clé de source | IRS, TreasuryDirect, eCFR, BLS |
 
