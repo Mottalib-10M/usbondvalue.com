@@ -71,7 +71,17 @@ describe('31 CFR 351, Series EE', () => {
     expect(frozenValue('E', ym('1975-06'))).toBeGreaterThan(100);
     expect(frozenValue('EE', ym('1985-01'))).toBeGreaterThan(100);
   });
-  it('rates are announced through the window that starts in May 2026', () => {
-    expect(LAST_ANNOUNCED).toBe(ym('2026-05'));
+  it('rates are announced through the window that starts in November 2026', () => {
+    expect(LAST_ANNOUNCED).toBe(ym('2026-11'));
+  });
+});
+
+describe('Education exclusion, 2027 range (Rev. Proc. 2026-35 sec. 3.19)', () => {
+  it('phases out between $157,600 and $187,600 on a joint return', async () => {
+    const { eduExclusion } = await import('../src/lib/tool-specs');
+    expect(eduExclusion(9000, 3000, 9000, 157600, 'joint', '2027').phase).toBe(0);
+    expect(eduExclusion(9000, 3000, 9000, 172600, 'joint', '2027').phase).toBe(0.5);
+    expect(eduExclusion(9000, 3000, 9000, 187600, 'joint', '2027').excluded).toBe(0);
+    expect(eduExclusion(9000, 3000, 9000, 172600, 'joint', '2026').phase).toBeGreaterThan(0.5);
   });
 });

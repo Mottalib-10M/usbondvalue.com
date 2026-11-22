@@ -4,7 +4,9 @@ import { KIT as K } from '../../lib/kit';
 const N = K.P.nextIBond;
 const nx = K.next();
 const W = K.R.i.windows;
-const cur = W[W.length - 1];
+// The window before the announcement this page describes (once announced, rates.json already holds the new one).
+const prior = W.filter((w) => w.from < N.periodFrom);
+const cur = prior[prior.length - 1];
 const curRate = K.composite(cur.fixed, cur.inflation);
 const official = N.fixed !== null && N.inflation !== null;
 const fixedNow = official ? (N.fixed as number) : cur.fixed;
@@ -34,9 +36,9 @@ export default defineGuide({
   slug: 'next-i-bond-rate',
   nav: 'Next I bond rate',
   card: official ? `The rate from November 1, 2026: ${K.pct(newRate)}` : `November 1, 2026: inflation part already ${K.pct(nx.value)}`,
-  title: 'Next I Bond Rate 2026: November 1 Rate From CPI Data, US',
+  title: official ? `Next I Bond Rate 2026: ${K.pct(newRate)} From November 1 to April 2027` : 'Next I Bond Rate 2026: November 1 Rate From CPI Data, US',
   description: official
-    ? `Next I bond rate: from November 1, 2026 new I bonds earn ${K.pct(newRate)}, fixed ${K.pct(fixedNow)}, inflation ${K.pct(nx.value)}. See when your own bond moves to it.`
+    ? `Next I bond rate: from November 1, 2026 to April 30, 2027 new I bonds earn ${K.pct(newRate)}, fixed ${K.pct(fixedNow)}, inflation ${K.pct(nx.value)}. See when your own bond moves to it.`
     : `Next I bond rate, November 1, 2026: the inflation part is already ${K.pct(nx.value)} from the CPI-U. The fixed rate is announced that day. See what each one gives.`,
   h1: official ? 'The I bond rate from November 1, 2026' : 'The next I bond rate: what is already known before November 1',
   intro: official
@@ -70,7 +72,7 @@ ${h.table(['Issue month (any year)', 'New inflation part from', 'Next change'], 
 <p>A purchase is dated the first day of the month the Treasury receives the money. A bond bought at the end of October is an October bond: its fixed rate is ${K.pct(cur.fixed)}, it earns ${K.pct(curRate)} until the end of March and then the November inflation part for six months. A bond bought on November 2 carries the new fixed rate for 30 years and earns ${official ? K.pct(newRate) : 'the new composite'} at once. Over a long holding the fixed rate matters more than six months of inflation; over a short one the reverse is true. The ${h.a('cash-i-bonds-early', 'early cashing calculator')} shows what a short holding loses to the penalty.</p>
 
 <h2>The inflation part in recent announcements</h2>
-<p>The figure for November 2026 is easier to judge next to the previous ones. Over the last six announcements the semiannual inflation rate was ${W.slice(-6).map((w) => `${K.pct(w.inflation)} in ${w.from.endsWith('-05') ? 'May' : 'November'} ${w.from.slice(0, 4)}`).join(', ')}. Doubled, those are the annual inflation rates that bonds with a zero fixed rate earned in each half-year. A semiannual change of ${K.pct(nx.value)} is ${nx.value > cur.inflation ? 'higher' : nx.value < cur.inflation ? 'lower' : 'the same as'} the ${K.pct(cur.inflation)} of May 2026, so every bond's composite rate ${nx.value > cur.inflation ? 'rises' : nx.value < cur.inflation ? 'falls' : 'stays put'} when it reaches its switch date, by ${K.pct(Math.abs(K.composite(0, nx.value) - K.composite(0, cur.inflation)))} for a bond with no fixed rate.</p>
+<p>The figure for November 2026 is easier to judge next to the previous ones. Over the last six announcements the semiannual inflation rate was ${prior.slice(-6).map((w) => `${K.pct(w.inflation)} in ${w.from.endsWith('-05') ? 'May' : 'November'} ${w.from.slice(0, 4)}`).join(', ')}. Doubled, those are the annual inflation rates that bonds with a zero fixed rate earned in each half-year. A semiannual change of ${K.pct(nx.value)} is ${nx.value > cur.inflation ? 'higher' : nx.value < cur.inflation ? 'lower' : 'the same as'} the ${K.pct(cur.inflation)} of May 2026, so every bond's composite rate ${nx.value > cur.inflation ? 'rises' : nx.value < cur.inflation ? 'falls' : 'stays put'} when it reaches its switch date, by ${K.pct(Math.abs(K.composite(0, nx.value) - K.composite(0, cur.inflation)))} for a bond with no fixed rate.</p>
 <p>Because the rate of a bond is applied for six months and compounded, the difference shows in dollars slowly. On a bond worth ${K.usd(10000)}, one extra percentage point of annual rate adds about ${K.usd(10000 * 0.01 / 2)} over a six-month period. The ${h.a('savings-bond-value', 'value table')} turns each rate into the amount the Treasury would pay.</p>
 
 <h2>How this page is updated</h2>

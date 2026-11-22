@@ -8,7 +8,7 @@
     "td_ibond_rates": {
       "url": "https://www.treasurydirect.gov/savings-bonds/i-bonds/i-bonds-interest-rates/",
       "label": {
-        "en": "TreasuryDirect, I bonds interest rates (May 2026 to October 2026 announcement)"
+        "en": "TreasuryDirect, I bonds interest rates (November 2026 to April 2027 announcement)"
       }
     },
     "td_ibond_history": {
@@ -117,6 +117,12 @@
       "url": "https://www.treasurydirect.gov/savings-bonds/tax-information-ee-i-bonds/",
       "label": {
         "en": "TreasuryDirect, Tax information for EE and I bonds"
+      }
+    },
+    "rp_2026_35": {
+      "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+      "label": {
+        "en": "IRS, Rev. Proc. 2026-35, 2027 inflation adjustments (section 3.19, savings bond education exclusion)"
       }
     },
     "td_education": {
@@ -252,8 +258,9 @@
     "_note": "Le 1er novembre 2026 : recopier ici le taux fixe et la part d'inflation annoncés par le Trésor, puis relancer scripts/data/build-rates.py et npm run build. Tant que fixed est null, le site écrit « announced November 1, 2026 ».",
     "date": "2026-11-01",
     "periodFrom": "2026-11",
-    "fixed": null,
-    "inflation": null,
+    "fixed": 0.014,
+    "inflation": 0.0204,
+    "_announced": "TreasuryDirect, I bonds interest rates page, read 2026-11-22: composite 5.51 %, fixed 1.40 %, semiannual inflation 2.04 %, for I bonds issued November 1, 2026 to April 30, 2027",
     "cpiMarch": 330.213,
     "cpiSeptember": 336.94,
     "cpiSeptemberReleased": "2026-10-15"
@@ -412,6 +419,17 @@
     "minOwnerAge": 24,
     "firstIssueYearEE": 1990,
     "phaseOut": {
+      "2027": {
+        "_source": "Rev. Proc. 2026-35 sec. 3.19, read 2026-11-22",
+        "other": [
+          105100,
+          120100
+        ],
+        "joint": [
+          157600,
+          187600
+        ]
+      },
       "2026": {
         "other": [
           101800,

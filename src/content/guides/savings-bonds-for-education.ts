@@ -3,7 +3,9 @@ import { KIT as K } from '../../lib/kit';
 
 const E = K.P.education;
 const X = E.p970Example;
-const ph = E.phaseOut['2026'], ph25 = E.phaseOut['2025'];
+const ph = E.phaseOut['2026'], ph25 = E.phaseOut['2025'], ph27 = E.phaseOut['2027'];
+// The Publication 970 case at the top of the 2026 joint range, run on the 2027 range.
+const at27 = K.edu(X.proceeds, X.interest, X.expenses, ph.joint[1] - 1000, 'joint', '2027');
 const ex = K.edu(X.proceeds, X.interest, X.expenses, X.magi, 'joint');
 // The Publication 970 case at several incomes, joint return, 2026 limits.
 const steps = [ph.joint[0] - 10000, ph.joint[0], Math.round((ph.joint[0] + ph.joint[1]) / 2), ph.joint[1] - 5000, ph.joint[1]];
@@ -41,6 +43,10 @@ ${h.mini('edu', { t: 'Your own exclusion', p: ['pr', 'int', 'ex'], d: { pr: 2000
 <h2>The income limit for 2026</h2>
 <p>The exclusion is reduced in proportion as modified AGI moves through the phase-out range, and lost above it. For 2026 the range is ${K.usd(ph.other[0])} to ${K.usd(ph.other[1])} for single filers and heads of household, and ${K.usd(ph.joint[0])} to ${K.usd(ph.joint[1])} on a joint return, against ${K.usd(ph25.other[0])} to ${K.usd(ph25.other[1])} and ${K.usd(ph25.joint[0])} to ${K.usd(ph25.joint[1])} for 2025. The table runs the Publication 970 case through the 2026 joint range.</p>
 ${h.table(['Modified AGI (joint)', 'Reduction', 'Interest excluded', 'Interest taxed'], rows, `Proceeds ${K.usd(X.proceeds)}, interest ${K.usd(X.interest)}, adjusted expenses ${K.usd(X.expenses)}. 2026 phase-out range.`, ['r', 'r', 'r', 'r'])}
+<h2>The income limit for 2027</h2>
+<p>The IRS has already published the 2027 range in ${h.src('rp_2026_35', 'Rev. Proc. 2026-35')}, section 3.19: the exclusion starts to phase out above ${K.usd(ph27.other[0])} of modified AGI for single filers and heads of household and is gone at ${K.usd(ph27.other[1])}; on a joint return the range runs from ${K.usd(ph27.joint[0])} to ${K.usd(ph27.joint[1])}. Each bound moves up by ${K.usd(ph27.other[0] - ph.other[0])} or more from 2026, so a household whose income rises with inflation keeps about the same share of its exclusion.</p>
+${h.table(['Tax year', 'Single or head of household', 'Joint return'], [['2025', `${K.usd(ph25.other[0])} to ${K.usd(ph25.other[1])}`, `${K.usd(ph25.joint[0])} to ${K.usd(ph25.joint[1])}`], ['2026', `${K.usd(ph.other[0])} to ${K.usd(ph.other[1])}`, `${K.usd(ph.joint[0])} to ${K.usd(ph.joint[1])}`], ['2027', `${K.usd(ph27.other[0])} to ${K.usd(ph27.other[1])}`, `${K.usd(ph27.joint[0])} to ${K.usd(ph27.joint[1])}`]], 'Modified AGI phase-out ranges: IRS Publication 970 and Form 8815 instructions (2025), Rev. Proc. 2025-32 (2026), Rev. Proc. 2026-35 (2027)', ['l', 'r', 'r'])}
+<p>The year that counts is the year you cash the bonds and pay the expenses, not the year you bought them. A joint return at ${K.usd(ph.joint[1] - 1000)} of modified AGI is near the end of the 2026 range and keeps almost nothing; in 2027 the same income still lets the Publication 970 case exclude ${K.usd2(at27.excluded)} of interest. The calculator above has a tax-year switch for 2027.</p>
 <p>Modified AGI here is your adjusted gross income before the exclusion, with a few items added back: foreign earned income and housing exclusions, the exclusions for residents of American Samoa and Puerto Rico, employer adoption benefits and the student loan interest deduction. The bond interest itself is included, so cashing a large amount can push MAGI into the phase-out. The worksheet in the Form 8815 instructions computes it.</p>
 
 <h2>What reduces the expenses</h2>

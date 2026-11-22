@@ -193,8 +193,10 @@ export const SPECS: Record<string, (arg?: Record<string, number | string>) => To
       const fx = P.nextIBond.fixed !== null ? (P.nextIBond.fixed as number) : n(v, 'fx') / 100;
       const newRate = composite(fx, inf.value);
       const issue = issueOf(v);
-      const yours = issue >= SERIES_SPAN.I[0] && issue < NEXT_ANNOUNCEMENT ? composite(iFixed(issue)!, inf.value) : undefined;
-      const firstNew = yours === undefined ? undefined : issue + Math.ceil((NEXT_ANNOUNCEMENT - issue) / 6) * 6;
+      // The announcement this tool describes (rates.json may already hold it, so NEXT_ANNOUNCEMENT is six months later).
+      const ann = ym(P.nextIBond.periodFrom);
+      const yours = issue >= SERIES_SPAN.I[0] && issue < ann ? composite(iFixed(issue)!, inf.value) : undefined;
+      const firstNew = yours === undefined ? undefined : issue + Math.ceil((ann - issue) / 6) * 6;
       return {
         label: inf.official ? 'I bond rate from November 1, 2026' : 'New I bonds from November 1, 2026, with this fixed rate',
         value: pct(newRate),
@@ -366,12 +368,14 @@ export const SPECS: Record<string, (arg?: Record<string, number | string>) => To
       { id: 'ex', label: 'Qualified expenses after scholarships', def: 7650, unit: '$', max: 10000000, decimals: 2 },
       { id: 'magi', label: 'Modified AGI (Form 8815 line 9)', def: 90000, unit: '$', max: 10000000 },
       { kind: 'choice', id: 'st', label: 'Filing status', def: 'joint', options: [{ value: 'joint', label: 'Joint' }, { value: 'other', label: 'Single or head' }], help: 'Married filing separately cannot use it' },
+      { kind: 'choice', id: 'yr', label: 'Tax year', def: '2026', options: [{ value: '2026', label: '2026' }, { value: '2027', label: '2027' }], help: '2027 limits: Rev. Proc. 2026-35' },
     ],
     run: (v) => {
-      const r = eduExclusion(n(v, 'pr'), n(v, 'int'), n(v, 'ex'), n(v, 'magi'), s(v, 'st') as 'other' | 'joint');
-      const ph = P.education.phaseOut['2026'][s(v, 'st') as 'other' | 'joint'];
+      const yr = s(v, 'yr') === '2027' ? '2027' : '2026';
+      const r = eduExclusion(n(v, 'pr'), n(v, 'int'), n(v, 'ex'), n(v, 'magi'), s(v, 'st') as 'other' | 'joint', yr);
+      const ph = P.education.phaseOut[yr][s(v, 'st') as 'other' | 'joint'];
       return {
-        label: 'Interest you can exclude in 2026', value: usd2(r.excluded),
+        label: `Interest you can exclude in ${yr}`, value: usd2(r.excluded),
         sub: r.phase >= 1 ? `No exclusion: modified AGI at or above ${usd(ph[1])}.` : r.phase > 0 ? `Reduced by ${pct(r.phase, 1)} because modified AGI is above ${usd(ph[0])}.` : 'Full exclusion: modified AGI below the phase-out.',
         rows: [['Interest × expenses ÷ amount cashed', usd2(r.beforePhase)], ['Phase-out', `${usd(ph[0])} to ${usd(ph[1])}`], ['Interest still taxable', usd2(Math.max(0, n(v, 'int') - r.excluded))]],
         note: 'Only EE bonds issued after 1989 and I bonds, bought by an owner aged 24 or more, count. The Form 8815 worksheet rounds as shown on the form.',
@@ -416,7 +420,7 @@ export const SPECS: Record<string, (arg?: Record<string, number | string>) => To
 function federalTaxOf(inc: number, st: Status) { return federalTaxFn(inc, st); }
 import { federalTax as federalTaxFn } from './engine/tax';
 /** Education exclusion of Form 8815 (Publication 970): interest × expenses ÷ proceeds, then the 2026 phase-out. */
-export function eduExclusion(proceeds: number, interest: number, expenses: number, magi: number, st: 'other' | 'joint', year: '2026' | '2025' = '2026') {
+export function eduExclusion(proceeds: number, interest: number, expenses: number, magi: number, st: 'other' | 'joint', year: '2027' | '2026' | '2025' = '2026') {
   const ratio = proceeds > 0 ? Math.min(1, expenses / proceeds) : 0;
   const beforePhase = cents(interest * ratio);
   const [lo, hi] = P.education.phaseOut[year][st];
