@@ -13,12 +13,12 @@ const description = 'US Bond Value is published by Radif Partners: savings bond 
 const C = K.P.checks;
 ---
 <PageLayout title={title} description={description} lang={lang} jsonLd={[profilePageSchema({ path, lang }), breadcrumbSchema([{ name: 'Home', path: route('home', lang) }, { name: 'About', path }])]} breadcrumbs={[{ label: 'About' }]}>
+  <header slot="bandeau" class="pb-6"><h1 class="font-serif text-[1.75rem] font-bold max-sm:leading-tight sm:text-3xl md:text-4xl">About US Bond Value</h1></header>
   <article class="prose prose-slate max-w-none prose-headings:font-serif">
-    <h1>About US Bond Value</h1>
     <p>{AUTHOR_DESC.en}</p>
     <h2>The gap this site fills</h2>
     <p>Many savings bonds still sit in drawers as paper bonds from a grandparent or a payroll plan, while every new bond is electronic: EE bonds since 2012, I bonds since January 1, 2025. The Treasury's own calculator values paper bonds only, one at a time, and stops at the end of the current rate period. Electronic bonds can be valued only by logging into the account that holds them, which an heir or a tax preparer often cannot do. News articles about I bond rates stay in search results for years after their rate has expired, and Treasury bill pages leave you to guess your state tax rate.</p>
-    <p>This site does better than the first Google result because its calculator gives the value of EE and I bonds, paper and electronic, month by month and checked against the Treasury's redemption tables, the current rate of each I bond by its issue month, and the yield of each Treasury bill converted into a taxable equivalent with your state's 2026 schedule, where the Treasury's tool handles paper bonds only and other pages ask you to type your state rate by hand.</p>
+    <p>This site's calculator gives the value of EE and I bonds, paper and electronic, month by month and checked against the Treasury's redemption tables, the current rate of each I bond by its issue month, and the yield of each Treasury bill converted into a taxable equivalent with your state's 2026 schedule, where the Treasury's tool handles paper bonds only and other pages ask you to type your state rate by hand.</p>
     <h2>Who publishes it</h2>
     <p>The site is published by {AUTHOR_NAME}, a company that builds calculators on public rules. It is not a bank, a broker, a dealer in securities, an investment adviser or a government agency, receives no commission and has no partner to send you to. Pages carry no affiliate link.</p>
     <LegalIdentity lang={lang} />

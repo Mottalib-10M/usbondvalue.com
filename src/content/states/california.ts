@@ -5,7 +5,7 @@ const SL = 'california';
 const S = K.S(SL);
 const b26 = K.bill('26-Week');
 const y = b26.investment / 100;
-/** Percent with only the decimals the rate needs (9.3 %, 12.3 %, 1 %). */
+/** Percent with only the decimals the rate needs (9.3%, 12.3%, 1%). */
 const rp = (x: number) => { const r = Math.round(x * 1e6) / 1e6; let d = 0; while (d < 3 && Math.abs(r * 100 - Number((r * 100).toFixed(d))) > 1e-7) d++; return K.pct(r, d); };
 const one = (inc: number, st: 'single' | 'joint') => {
   const f = K.fed(inc, st), s = K.stateRate(SL, inc, st).state;
@@ -14,7 +14,7 @@ const one = (inc: number, st: 'single' | 'joint') => {
 const INC = 150000;
 const main = one(INC, 'single');
 const sg = S.brackets.single, jt = S.brackets.joint;
-// The wide 9.3 % band, read from the schedule.
+// The wide 9.3% band, read from the schedule.
 const k93s = sg.findIndex((x) => x[1] === 0.093), k93j = jt.findIndex((x) => x[1] === 0.093);
 const band = { s: [sg[k93s][0], sg[k93s + 1][0]], j: [jt[k93j][0], jt[k93j + 1][0]] };
 const top = sg[sg.length - 1];

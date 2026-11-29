@@ -33,7 +33,7 @@ export default defineGuide({
   nav: 'T-bill state tax',
   card: 'What the state tax exemption is worth in each state',
   title: 'T-Bill State Tax 2026: Exempt Yield in All 50 States, US',
-  description: `T-bill state tax in 2026: Treasury interest is exempt in every state. The CD rate that matches a ${K.pct(y, 3)} bill, state by state, for ${K.usd(INC)} of income.`,
+  description: `T-bill state tax in 2026: Treasury interest is exempt in every state. The CD rate that would match a ${K.pct(y, 3)} bill, state by state, for ${K.usd(INC)} of income.`,
   h1: 'T-bill state tax: what the exemption is worth in each state',
   intro: `No state or city may tax interest on Treasury bills or savings bonds. How much that is worth depends on your state's rate: the table gives it for all fifty states and the District of Columbia.`,
   resume: `Treasury bill interest is exempt from state and local income tax in every state, under 31 U.S.C. 3124, and so is savings bond interest. You still report it on your federal return, and on most state returns you subtract it from income. The exemption is worth the state tax a fully taxable investment, such as a CD or a savings account, would pay on the same interest. For a single filer with ${K.usd(INC)} of taxable income, a 26-week bill at ${K.pct(y, 3)} is worth a CD rate of ${K.pct(hi.eq, 3)} in ${hi.s.name}, where the state marginal rate is ${K.pct(hi.m, 2)}, and ${K.pct(lo.eq, 3)} in ${lo.s.name}, at ${K.pct(lo.m, 2)}. In the ${nNo} states with no income tax on interest, ${noNames.join(', ')}, it is worth nothing. Each state's rate below comes from its tax agency's schedule, with the year shown. The calculator gives the figure for your own income, status and local tax.`,

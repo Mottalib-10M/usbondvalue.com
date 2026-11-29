@@ -9,8 +9,8 @@ const path = route('contact', lang);
 const description = 'Write to the publisher of US Bond Value about a bond value, a rate, a state schedule or a source. E-mail only, no advice on your own bonds, nothing to sell or to open.';
 ---
 <PageLayout title="Contact US Bond Value: corrections to a value, a rate or a source" description={description} lang={lang} noindex={true} jsonLd={[contactPageSchema({ name: 'Contact', description, path, lang })]} breadcrumbs={[{ label: 'Contact' }]} showAuthor={false}>
+  <header slot="bandeau" class="pb-6"><h1 class="font-serif text-[1.75rem] font-bold max-sm:leading-tight sm:text-3xl md:text-4xl">Contact</h1></header>
   <div class="prose prose-slate max-w-none prose-headings:font-serif">
-    <h1>Contact</h1>
     <p>By e-mail: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. No form and no newsletter: the site sells no bond, no account and no advice, so it has no reason to collect addresses.</p>
     <h2>Messages that help</h2>
     <ul>

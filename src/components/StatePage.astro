@@ -29,12 +29,14 @@ const related = def.related.filter((x) => ROUTES.some((r) => r.id === x)).map((x
 const sources = [{ name: st.sourceTitle, url: st.sourceUrl }, ...(st.extraSources ?? []).map((x) => ({ name: x.title, url: x.url })), { name: SOURCES.usc_3124.label, url: SOURCES.usc_3124.url }, { name: SOURCES.fd_auctions.label, url: SOURCES.fd_auctions.url }];
 ---
 <PageLayout title={def.title} description={def.description} lang={lang} jsonLd={jsonLd} faqs={def.faqs} related={related} sources={sources} breadcrumbs={[{ label: label(parent) }, { label: st.name }]}>
-  <article>
+  <Fragment slot="bandeau">
     <header class="mb-4">
       <h1 class="font-serif text-[1.75rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">{h1}</h1>
       <p class="mt-2 text-base text-navy-700 sm:text-lg">{def.intro}</p>
     </header>
     <div data-outil data-chrome class="mb-4"><Tool kind="teq" arg={{ sx: def.slug, ...(def.toolArg ?? {}) }} idPrefix={`s-${st.code}`} /></div>
+  </Fragment>
+  <article>
     <p class="mb-6 text-sm text-navy-600">{ui.reviewedBy} <a href={route('about', lang)} class="underline hover:text-navy-900">{AUTHOR_NAME}</a> · <a href={route('method', lang)} class="underline hover:text-navy-900">{label('method')}</a> · schedule read on the {st.name} revenue department site, tax year {st.year}</p>
     <Clamp text={def.resume} lang={lang} id={`clamp-${def.slug}`} class="mb-8" />
     <Body html={def.body(helpers())} path={path} />

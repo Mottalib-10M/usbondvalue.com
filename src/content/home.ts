@@ -34,7 +34,7 @@ export const HOME = {
   cohortIntro: `An I bond keeps the fixed rate of its issue month for 30 years and adds the inflation rate announced every May 1 and November 1, starting with its own six-month anniversaries. Bonds issued in the same window share a fixed rate, so they earn the same composite rate this month.`,
   cohortHead: ['Issued', 'Fixed rate', `Rate in ${K.month(K.BUILD)}`],
   cohortRows: coh.filter((c) => c.rates.length).slice().reverse().map((c) => [span(c), K.pct(c.fixed), rateText(c.rates)]),
-  cohortCaption: `Composite rate = fixed + 2 × semiannual inflation + fixed × inflation, rounded to 0.01 %, never below zero (31 CFR 359). Bonds older than 30 years no longer earn interest. Source: TreasuryDirect rate history, read ${K.day(K.P.retrieved_at)}.`,
+  cohortCaption: `Composite rate = fixed + 2 × semiannual inflation + fixed × inflation, rounded to 0.01%, never below zero (31 CFR 359). Bonds older than 30 years no longer earn interest. Source: TreasuryDirect rate history, read ${K.day(K.P.retrieved_at)}.`,
   why: (h: Helpers) => `
 <h2>Why the Treasury's savings bond calculator does not answer the question</h2>
 <p>The official Savings Bond Calculator says it in its first lines: it is for paper bonds only. Electronic bonds, the only kind sold today (paper EE bonds ended in 2012, paper I bonds on January 1, 2025), are valued inside a TreasuryDirect account, and the account shows today's value, not the value next month, at the end of the penalty or on the date someone died. ${h.src('td_calc', 'Read the official page')}. Its forms ask for one bond at a time with a serial number, and the values it prints for future months stop at the end of the current six-month period.</p>

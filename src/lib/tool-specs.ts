@@ -106,7 +106,7 @@ const notCashable = (r: BondReport) => `Too early to cash: a bond can be cashed 
 function bondOut(r: BondReport, title: string): ToolOut {
   if (!r.ok) return { label: title, value: 'n/a', sub: r.reason, rows: [] };
   const rows: Array<[string, string, number?]> = [];
-  rows.push([r.form === 'paper' && r.series !== 'I' ? `Issue price (${r.series === 'EE' ? 'half' : r.series === 'E' ? 'three quarters' : '81 %'} of face value)` : 'Price paid', usd2(r.price!)]);
+  rows.push([r.form === 'paper' && r.series !== 'I' ? `Issue price (${r.series === 'EE' ? 'half' : r.series === 'E' ? 'three quarters' : '81%'} of face value)` : 'Price paid', usd2(r.price!)]);
   rows.push(['Interest earned', usd2(r.interest!)]);
   if (r.frozen) rows.push(['Interest stopped', longMonth(r.finalMonth)]);
   else if (r.stopped) rows.push(['Stopped earning interest', longMonth(r.finalMonth)]);
@@ -117,7 +117,7 @@ function bondOut(r: BondReport, title: string): ToolOut {
     rows.push(['Final maturity (interest stops)', longMonth(r.finalMonth)]);
   }
   const sub = !r.cashable ? notCashable(r)
-    : r.floor ? 'At least this much: EE bonds issued June 1993 to April 1995 earn a minimum of 4 % a year over 30 years (31 CFR 351); the Treasury stopped publishing their table in May 2023.'
+    : r.floor ? 'At least this much: EE bonds issued June 1993 to April 1995 earn a minimum of 4% a year over 30 years (31 CFR 351); the Treasury stopped publishing their table in May 2023.'
     : r.frozen ? `Final value from the Treasury redemption table of ${FROZEN_TABLE.slice(0, 7) === '2023-05' ? 'May 2023' : FROZEN_TABLE}; it no longer grows.`
     : `${r.form === 'paper' ? 'Paper' : 'Electronic'} ${SERIES_LABEL[r.series]} bond issued ${longMonth(r.issue)}, value on ${day1(r.n)}${r.projected ? ' (projection at the current rate, not an official value)' : ''}.`;
   return { label: title, value: usd2(r.value!), sub, rows };
@@ -164,7 +164,7 @@ export const SPECS: Record<string, (arg?: Record<string, number | string>) => To
       const [first, last] = SERIES_SPAN[sr];
       if (issue < first || issue > last) return { label: 'Rate your bond earns', value: 'n/a', sub: issue < first ? `No ${SERIES_LABEL[sr]} bond was issued before ${longMonth(first)}.` : 'Not sold yet.', rows: [] };
       if (m < issue) return { label: 'Rate your bond earns', value: 'n/a', sub: 'Pick a month after the issue month.', rows: [] };
-      if (m >= issue + FINAL_MONTHS) return { label: 'Rate your bond earns', value: '0 %', sub: `Interest stopped at final maturity, ${longMonth(issue + FINAL_MONTHS)}.`, rows: [] };
+      if (m >= issue + FINAL_MONTHS) return { label: 'Rate your bond earns', value: '0%', sub: `Interest stopped at final maturity, ${longMonth(issue + FINAL_MONTHS)}.`, rows: [] };
       const periods = ratePeriods(sr, issue, m);
       const cur = periods.find(([st]) => st <= m && m < st + 6);
       const rows: Array<[string, string, number?]> = [];
@@ -321,7 +321,7 @@ export const SPECS: Record<string, (arg?: Record<string, number | string>) => To
       { kind: 'select', id: 'sx', label: 'State', def: String(arg?.sx ?? 'california'), options: STATE_OPTIONS },
       { id: 'inc', label: 'Taxable income', def: Number(arg?.inc ?? 120000), unit: '$', max: 10000000, help: 'After deductions; used for both federal and state brackets' },
       STATUS,
-      { id: 'y', label: 'T-bill or savings bond yield', def: Number(arg?.y ?? LATEST['26-Week'].investment), unit: '%', max: 20, decimals: 3, help: `Latest 26-week auction: ${formatDecimal(LATEST['26-Week'].investment, 3)} %` },
+      { id: 'y', label: 'T-bill or savings bond yield', def: Number(arg?.y ?? LATEST['26-Week'].investment), unit: '%', max: 20, decimals: 3, help: `Latest 26-week auction: ${formatDecimal(LATEST['26-Week'].investment, 3)}%` },
       { kind: 'choice', id: 'nyc', label: 'New York City resident', def: String(arg?.nyc ?? 'no'), options: [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }], showIf: { id: 'sx', is: 'new-york' } },
       { kind: 'select', id: 'pdx', label: 'Portland-area local tax', def: String(arg?.pdx ?? 'none'), options: [{ value: 'none', label: 'None' }, ...(STATES.oregon?.locals ?? []).map((l) => ({ value: l.id, label: l.label }))], showIf: { id: 'sx', is: 'oregon' } },
       { id: 'loc', label: 'Local income tax on interest', def: Number(arg?.loc ?? 0), unit: '%', max: 10, decimals: 2, adv: true, wide: true, help: 'County, city or school district tax that reaches interest (Maryland and Indiana counties, Michigan cities, some Ohio school districts)' },

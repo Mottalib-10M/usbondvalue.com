@@ -34,7 +34,7 @@ const rows = mayW.map(([m, r]) => {
   const x = byRate(m, r);
   return [K.month(m), K.pct(r), v(x.b), v(x.a), K.usd2(x.step), x.self ? 'by its rate' : 'Treasury adds the rest'];
 });
-// Latest run of windows with a fixed rate under 1 %.
+// Latest run of windows with a fixed rate under 1%.
 let r1 = -1, r0 = -1;
 for (let k = EW.length - 1; k >= 0; k--) { if (EW[k][1] < 0.01) { if (r1 < 0) r1 = k; r0 = k; } else if (r1 >= 0) break; }
 const lowFrom = EW[r0][0], lowTo = add(EW[r1][0], 5);

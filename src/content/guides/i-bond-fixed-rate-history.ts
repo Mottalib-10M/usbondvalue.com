@@ -47,7 +47,7 @@ export default defineGuide({
   faqs: [
     { q: 'Which I bonds have the highest fixed rate?', a: `Bonds issued from ${label(FT.indexOf(max))} have the highest fixed rate ever set, ${K.pct(max[1])}. As long as they are under 30 years old, they earn that fixed rate plus the current inflation part, more than any bond sold since.` },
     { q: 'Does the fixed rate of my I bond ever change?', a: 'No. The fixed rate of the issue month applies for the whole 30 years, whatever the Treasury announces later. Only the inflation part changes, every six months from the issue month. A bond bought with a zero fixed rate keeps a zero fixed rate until it matures.' },
-    { q: 'Why did so many I bonds get a 0 % fixed rate?', a: `The Treasury sets the fixed rate at each announcement without publishing a formula, so the reason for a given rate is not stated. The record shows ${zeroWindows} windows at zero against ${positive} with a positive rate, in stretches from ${runText}. Bonds from those windows earn only the inflation part for their whole life.` },
+    { q: 'Why did so many I bonds get a 0% fixed rate?', a: `The Treasury sets the fixed rate at each announcement without publishing a formula, so the reason for a given rate is not stated. The record shows ${zeroWindows} windows at zero against ${positive} with a positive rate, in stretches from ${runText}. Bonds from those windows earn only the inflation part for their whole life.` },
   ],
   body: (h) => `
 <h2>The full table</h2>
@@ -56,7 +56,7 @@ ${h.table(['Issue months', 'Fixed rate', `Composite in ${K.month(K.BUILD)}`], ro
 
 <h2>What the fixed rate history shows</h2>
 <p>The first I bonds, in 1998, came with a fixed rate of ${K.pct(FT[0][1])}. The rate climbed to ${K.pct(max[1])} for ${label(FT.indexOf(max))}, then fell over the following decade. Stretches of zero fixed rates ran from ${runText}. Since ${K.month(FT[runs[runs.length - 1][1] + 1]?.[0] ?? cur[0])} the fixed rate has been positive in every window, ${K.pct(cur[1])} in the current one.</p>
-<p>A fixed rate is a real return: it is what the bond earns above inflation as measured by the CPI-U. A bond at ${K.pct(max[1])} doubles its purchasing power in roughly ${Math.round(Math.log(2) / Math.log(1 + max[1]))} years on top of keeping up with prices. A bond at zero only keeps up. Over the 30 years of a bond, that difference outweighs any single six-month inflation figure.</p>
+<p>A fixed rate is a real return: it is what the bond earns above inflation as measured by the CPI-U. A bond at ${K.pct(max[1])} doubles its purchasing power in roughly ${Math.round(Math.log(2) / Math.log(1 + max[1]))} years on top of keeping up with prices. A bond at zero only keeps up. Over the 30 years of a bond, that difference outweighs any single six-month inflation figure. The fixed rate itself never changes during those 30 years.</p>
 ${h.mini('rate', { t: 'Fixed and composite rate of your bond', p: ['im', 'iy'], d: { iy: 2007, im: 11 } })}
 
 <h2>Reading your bond's window</h2>

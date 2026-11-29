@@ -7,13 +7,13 @@ function labelColor(hex: string): string {
 }
 export default function StackedBar({ segments, total, ariaPrefix }: { segments: Segment[]; total: number; ariaPrefix: string }) {
   if (total <= 0) return null;
-  const desc = segments.filter((s) => s.value / total >= 0.005).map((s) => `${s.label}: ${((s.value / total) * 100).toFixed(1)} %`).join(', ');
+  const desc = segments.filter((s) => s.value / total >= 0.005).map((s) => `${s.label}: ${((s.value / total) * 100).toFixed(1)}%`).join(', ');
   return (
     <div role="img" aria-label={`${ariaPrefix}: ${desc}`}>
       <div className="flex h-9 overflow-hidden rounded-lg">
         {segments.map((s, i) => {
           const pct = (s.value / total) * 100; if (pct < 0.5) return null;
-          return <div key={i} className="flex items-center justify-center text-xs font-medium" style={{ width: `${pct}%`, backgroundColor: s.color, color: labelColor(s.color), minWidth: pct > 3 ? undefined : '4px' }} title={`${s.label}: ${pct.toFixed(1)} %`}>{pct > 9 && <span className="truncate px-1">{pct.toFixed(0)} %</span>}</div>;
+          return <div key={i} className="flex items-center justify-center text-xs font-medium" style={{ width: `${pct}%`, backgroundColor: s.color, color: labelColor(s.color), minWidth: pct > 3 ? undefined : '4px' }} title={`${s.label}: ${pct.toFixed(1)}%`}>{pct > 9 && <span className="truncate px-1">{pct.toFixed(0)}%</span>}</div>;
         })}
       </div>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">

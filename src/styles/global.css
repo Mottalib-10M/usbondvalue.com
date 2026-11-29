@@ -39,6 +39,9 @@ h1, h2, h3, h4 { hyphens: auto; overflow-wrap: break-word; }
   main :not(.overflow-x-auto) > table { display: block; }
   .tableau-defile { box-shadow: inset -14px 0 12px -12px rgb(0 0 0 / .3); }
   .tableau-defile.fin { box-shadow: none; }
+  [data-indice-defilement]::before { content: attr(data-indice-defilement); display: block; position: sticky; left: 0; width: max-content; margin-bottom: .15rem; font-size: .8rem; line-height: 1.25; color: #475569; }
+  /* l'indice prend la place de la marge haute : il reste collé à son tableau (rythme ≤ 48 px, check-layout) */
+  main table[data-indice-defilement], main .overflow-x-auto[data-indice-defilement] { margin-top: .75rem; }
 }
 
 /* Aide d'un champ (RECETTE §10.3) : dans une rangée à deux champs, si le voisin de droite n'a pas
@@ -107,20 +110,15 @@ header nav[aria-label] .burger span, header nav[aria-label] .burger::before, hea
 header nav[aria-label] img:is([src^="data:"],[src$="logo.svg"]) { background:#fff; border-radius:8px; padding:2px; }
 header nav[aria-label] #mobile-menu { background:#fff; }
 header nav[aria-label] #mobile-menu, header nav[aria-label] #mobile-menu * { color:#0f172a; }
-/* bandeau héros pleine largeur */
-main > div:first-child { padding-top:0; }
-main > div:first-child > header:first-child,
-main > div:first-child > header:first-child ~ *:has(~ [data-outil]),
-main > div:first-child > [data-outil] { box-shadow:0 0 0 100vmax #0A3161;clip-path:inset(0 -100vmax);background:#0A3161; margin-top:0; margin-bottom:-1px; border:0; }
-main > div:first-child > header:first-child { padding:26px 0 14px; }
-main > div:first-child > header:first-child ~ *:has(~ [data-outil]) { padding-bottom:14px; }
-main > div:first-child > header:first-child *,
-main > div:first-child > header:first-child ~ *:has(~ [data-outil]) > p,
-main > div:first-child > header:first-child ~ p:has(~ [data-outil]),
-main > div:first-child > header:first-child ~ p:has(~ [data-outil]) * { color:#fff; }
-main > div:first-child > header:first-child h1 { color:#fff; letter-spacing:-0.02em; }
-main > div:first-child > header:first-child a { text-decoration:underline; text-decoration-color:#B31942; }
-main > div:first-child > [data-outil] { padding:4px 0 34px; margin-bottom:26px; }
+/* bandeau héros pleine largeur : un seul conteneur peint (recette « bandeau unique », 2026-11-29) ; [data-bandeau] porte fil d'Ariane, titre, chapeau et simulateur, ses blocs ne peignent plus rien. Toutes les pages l'ont. */
+main [data-bandeau] { background:#0A3161; }
+main [data-bandeau] nav[aria-label] :is(a,span,li), main [data-bandeau] [slot], main [data-bandeau] > div > div > p { color:#fff; }
+main [data-bandeau] nav[aria-label] a { text-decoration:underline; text-decoration-color:rgba(255,255,255,.6); text-underline-offset:3px; }
+main [data-bandeau] header { padding:22px 0 18px; margin-bottom:0; }
+main [data-bandeau] header :is(h1,p,span,time) { color:#fff; }
+main [data-bandeau] header h1 { letter-spacing:-0.02em; }
+main [data-bandeau] header a { color:#fff; text-decoration:underline; text-decoration-color:#E7B5C3; text-underline-offset:3px; }
+main [data-bandeau] [data-outil] { padding:4px 0 34px; margin:0; border:0; }
 main [data-outil] astro-island > div:first-child, main [data-outil] > div:not(astro-island):first-child { border-top:6px solid #B31942; border-radius:14px; box-shadow:0 14px 34px rgba(0,0,0,.22); background:#fff; }
 /* raccourcis en boutons pleins */
 nav[data-profils] p { color:#fff; }
@@ -135,7 +133,7 @@ main [data-outil] [class*="tabular-nums"][class*="font-bold"]:not([class*="text-
 main [data-outil] div:has(> [class*="tabular-nums"][class*="font-bold"]) { background:#E7EEF8; border-left:5px solid #B31942; border-radius:10px; padding:10px 14px; }
 main [class*="bg-accent-50"] { background:#E7EEF8; border-left:5px solid #B31942; }
 /* sections alternées */
-main > div:first-child > section:nth-of-type(even), main > div:first-child > div.mt-8:has(> details.fold) { box-shadow:0 0 0 100vmax #E7EEF8;clip-path:inset(0 -100vmax);background:#E7EEF8; padding-top:18px; padding-bottom:22px; }
+main > [data-bandeau] + div > section:nth-of-type(even), main > [data-bandeau] + div > div.mt-8:has(> details.fold) { box-shadow:0 0 0 100vmax #E7EEF8;clip-path:inset(0 -100vmax);background:#E7EEF8; padding-top:18px; padding-bottom:22px; }
 main h2 { color:#0A3161; }
 main section > h2, main .prose h2, main section > div > h2 { display:block; padding-bottom:6px; border-bottom:5px solid #B31942; width:fit-content; max-width:100%; }
 main details.fold > summary h2, main .fold-h { border-left:6px solid #B31942; padding-left:10px; }
@@ -156,3 +154,7 @@ footer [class*="bg-"] { background: transparent; }
 /* reprise : liens bleus soulignés de rouge (rouge sur rouge du soulignement faussait la lecture) */
 main .prose a, main p a { color: #0A3161; text-decoration: underline; text-decoration-color: #B31942; }
 /* === fin de la charte du pays === */
+
+/* Formulaire court à côté d'un long résultat (§17.2, 2026-11-29) : le formulaire reste collé en haut pendant la lecture du détail au lieu de laisser un grand vide sous lui ; seulement sur un écran assez haut pour le montrer entier. */
+@media (min-width: 1024px) and (min-height: 700px) { main [data-outil] .grid > form:first-child { position: sticky; top: 5.5rem; align-self: start; } }
+@media (min-width: 640px) and (min-height: 700px) { main .rechner-mini .grid > form:first-child { position: sticky; top: 5.5rem; align-self: start; } }

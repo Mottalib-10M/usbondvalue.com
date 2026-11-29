@@ -12,7 +12,7 @@ const shift = (m: string, k: number) => { const [y, mo] = m.split('-').map(Numbe
 const deathM = shift(K.BUILD, -24);
 const atDeath = K.bond('EE', issue, deathM, 'paper', 1000);
 const finalM = shift(issue, B.finalMaturityMonths);
-// Heir's federal tax on all the interest at a 22 % or 24 % rate, single filer with $70,000 of other income.
+// Heir's federal tax on all the interest at a 22% or 24% rate, single filer with $70,000 of other income.
 const heirInt = now.ok ? now.interest! : 0;
 const heirTax = K.fedTax(70000 + heirInt, 'single') - K.fedTax(70000, 'single');
 

@@ -10,7 +10,7 @@ const ex = K.edu(X.proceeds, X.interest, X.expenses, X.magi, 'joint');
 // The Publication 970 case at several incomes, joint return, 2026 limits.
 const steps = [ph.joint[0] - 10000, ph.joint[0], Math.round((ph.joint[0] + ph.joint[1]) / 2), ph.joint[1] - 5000, ph.joint[1]];
 const rows = steps.map((m) => { const r = K.edu(X.proceeds, X.interest, X.expenses, m, 'joint'); return [K.usd(m), K.pct(r.phase, 1), K.usd2(r.excluded), K.usd2(X.interest - r.excluded)]; });
-// Federal tax saved at a 22 % bracket on the full Publication 970 exclusion.
+// Federal tax saved at a 22% bracket on the full Publication 970 exclusion.
 const f = K.fed(X.magi - K.P.tax.standardDeduction.joint, 'joint');
 // A bond that would qualify: $5,000 electronic EE bond bought in January 2012 by a parent, cashed this month.
 const b = K.bond('EE', '2012-01', K.BUILD, 'electronic', 5000);

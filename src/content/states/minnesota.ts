@@ -25,7 +25,7 @@ const wide = jt[2][0] - jt[1][0];
 export default defineState({
   slug: SL,
   title: 'T-Bill Tax Equivalent 2026: Minnesota State Tax Exempt',
-  description: `Minnesota taxes bank interest at ${rp(v.s)} for a single filer at ${K.usd(INC)} in 2026, but not T-bill or savings bond interest. A CD needs ${K.pct(v.eq, 3)} to keep up.`,
+  description: `Minnesota taxes bank interest at ${rp(v.s)} for a single filer at ${K.usd(INC)} in 2026, but not T-bill or savings bond interest. A bank CD needs ${K.pct(v.eq, 3)} to keep up.`,
   intro: `Minnesota's four income tax rates run up to ${rp(top[1])}, and its subtraction for U.S. bond interest covers Treasury bills and savings bonds but not every security with "federal" in its name.`,
   resume: `Single filers in Minnesota with ${K.usd(INC)} of taxable income pay ${rp(v.s)} in state tax on an extra dollar of CD or savings account interest, and ${K.pct(v.f, 0)} in federal tax. The same dollar earned on a Treasury bill or a U.S. savings bond owes Minnesota nothing. With the 26-week bill auctioned on ${K.day(b26.auction)} at ${K.pct(y, 3)}, the taxable yield that leaves an equal amount after both taxes is ${K.pct(v.eq, 3)}. Each ${K.usd(10000)} held in bills for a year at that rate saves ${K.usd2(v.saved)} of Minnesota income tax. The 2026 brackets come from the Department of Revenue, which indexes them each year and rounds to the nearest ten dollars. Very large investors should know about one more piece: a ${rp(niitRate)} Minnesota tax on net investment income above ${K.usd(niitAt)}, which our calculator does not include. Interest on mortgage securities from Ginnie Mae, Fannie Mae or Freddie Mac does not qualify for the subtraction.`,
   body: (h) => `

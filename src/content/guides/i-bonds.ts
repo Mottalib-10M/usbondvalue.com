@@ -4,7 +4,7 @@ import { KIT as K } from '../../lib/kit';
 const B = K.P.bonds;
 const W = K.R.i.windows[K.R.i.windows.length - 1];
 const iNow = K.composite(W.fixed, W.inflation);
-// Worked case: $10,000 electronic I bond bought in May 2023 (fixed 0.90 %), valued this month.
+// Worked case: $10,000 electronic I bond bought in May 2023 (fixed 0.90%), valued this month.
 const ex = K.bond('I', '2023-05', K.BUILD, 'electronic', 10000);
 const exFix = K.iFixed('2023-05');
 const exPeriods = K.periods('I', '2023-05', K.BUILD);

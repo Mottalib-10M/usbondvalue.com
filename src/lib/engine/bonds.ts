@@ -13,7 +13,7 @@
  *    issued through January 2003). Interest stops 30 years after issue.
  *  - Series I rate for a period: fixed rate of the issue month + semiannual inflation rate of the
  *    latest announcement at or before the period start; composite = fixed + 2 × inflation +
- *    fixed × inflation, rounded to 0.01 %, never below 0 (§ 359.14).
+ *    fixed × inflation, rounded to 0.01%, never below 0 (§ 359.14).
  *  - Series EE: fixed rate since May 2005; the savings bonds rate of each period for May 1997 to
  *    April 2005; short-term then long-term rates, credited every 6 months, for May 1995 to April
  *    1997. At original maturity a bond is worth at least its face value (paper) or twice its price
@@ -122,7 +122,7 @@ export function unitValue(series: Series, issue: YM, n: YM, assume?: number): Un
     const part = (FROZEN.partial as Record<string, { table: string; v100: number }>)[`${series}|${ymStr(issue)}`];
     if (part) {
       // EE issued June 1993 to April 1995: final maturity after the last Treasury table (May 2023).
-      // § 351.21: at least 4 % a year compounded semiannually over the 30 years.
+      // § 351.21: at least 4% a year compounded semiannually over the 30 years.
       return { value: cents(12.5 * Math.pow(1.02, 60)), penalty: false, cashable: true, stopped: n >= issue + FINAL_MONTHS, frozen: true, floor: true, lastTable: part };
     }
     return { value: undefined, penalty: false, cashable: true, stopped: true, frozen: true };
@@ -164,7 +164,7 @@ export function frozenValue(series: Series, issue: YM): number | undefined {
   return (FROZEN.values as Record<string, number>)[key];
 }
 export const FROZEN_TABLE = FROZEN.table as string;
-/** Issue price of a paper bond as a share of its face value: I at face, EE at half, E at three quarters, savings notes at 81 %. */
+/** Issue price of a paper bond as a share of its face value: I at face, EE at half, E at three quarters, savings notes at 81%. */
 export const PAPER_PRICE: Record<Series, number> = { I: 1, EE: 0.5, E: 0.75, SN: 0.81 };
 
 /** Value of one bond in month n as if no penalty applied (to show what the 3-month penalty costs). */

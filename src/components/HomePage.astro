@@ -22,11 +22,13 @@ const jsonLd = [websiteSchema(lang), organizationSchema(lang), webPageSchema({ n
 const has = (id: string) => ROUTES.some((r) => r.id === id);
 ---
 <PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={x.faqs} sources={sources}>
+  <Fragment slot="bandeau">
   <header class="mb-4">
     <h1 class="font-serif text-[1.75rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
     <p class="mt-2 text-base text-navy-700 sm:text-lg">{x.intro}</p>
   </header>
   <div data-outil data-chrome><Tool kind="bond" idPrefix="home" /></div>
+  </Fragment>
   <p class="mt-3 text-sm text-navy-600">{x.trust} · <a href={route('method', lang)} class="underline">How we calculate</a> · <a href={route('about', lang)} class="underline">Who publishes this</a></p>
   <section data-chrome class="my-6 grid gap-px overflow-hidden rounded-lg border border-navy-200 bg-navy-200 sm:grid-cols-2 lg:grid-cols-4" aria-label="Rates this period">
     {x.strip.map((c) => (

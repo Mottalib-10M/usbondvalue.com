@@ -36,7 +36,7 @@ const iPaper = K.bond('I', '2010-01', NOW, 'paper', 100), iElec = K.bond('I', '2
 const odd = 36.73, ee100e = K.bond('EE', '2015-01', NOW, 'electronic', 100), eeOdd = K.bond('EE', '2015-01', NOW, 'electronic', odd);
 const oddRaw = ee100e.ok ? (odd / 100) * ee100e.value! : 0;
 const yrs = (m: number) => m / 12;
-// Latest run of EE windows (since May 2005) with a fixed rate under 1 %, and its range.
+// Latest run of EE windows (since May 2005) with a fixed rate under 1%, and its range.
 const EW = K.R.ee2005 as Array<[string, number]>;
 let r1 = -1, r0 = -1;
 for (let k = EW.length - 1; k >= 0; k--) { if (EW[k][1] < 0.01) { if (r1 < 0) r1 = k; r0 = k; } else if (r1 >= 0) break; }
