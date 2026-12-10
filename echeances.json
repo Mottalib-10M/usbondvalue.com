@@ -1,0 +1,6 @@
+[
+  {"page": "/en/next-i-bond-rate/", "chiffre": "Taux I bond (fixe et inflation) et taux EE au 1er mai 2027", "source": "TreasuryDirect, I bonds interest rates", "relireLe": "2027-05-01"},
+  {"page": "/en/next-i-bond-rate/", "chiffre": "CPI-U de mars 2027 (part d'inflation du 1er mai 2027)", "source": "BLS CUUR0000SA0", "relireLe": "2027-04-14"},
+  {"page": "/en/t-bill-rates/", "chiffre": "Dernières enchères de T-bills (à retirer quand la tâche hebdomadaire de deploy.yml a tourné)", "source": "TreasuryDirect TA_WS / Fiscal Data", "relireLe": "2026-12-17"},
+  {"page": "/en/t-bill-state-tax/", "chiffre": "Barèmes 2026 de la Californie, de l'Idaho et du Vermont (le site applique encore 2025)", "source": "FTB California, Idaho State Tax Commission, Vermont Department of Taxes", "relireLe": "2027-01-15"}
+]

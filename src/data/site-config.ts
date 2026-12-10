@@ -8,7 +8,10 @@ export const CURRENCY = 'USD';
 export const YEAR = 2026;
 /** Année de création du site — signal d'ancienneté (RECETTE §8.0). */
 export const SITE_FOUNDED = '2026';
-export const LAST_UPDATED = '2026-10-19';
+/** Date du dernier changement du contenu, tirée de git au build (scripts/date-maj.mjs, MASTERFACTORY IV.8.2). */
+export { date as LAST_UPDATED } from './date-maj.json';
+/** Date de mise en ligne : datePublished du balisage. */
+export const SITE_PUBLISHED = '2026-10-19';
 export const AUTHOR_NAME = 'Radif Partners';
 export const AUTHOR_ROLE: Record<string, string> = {"en": "Independent publisher of savings bond and Treasury bill calculators built on the Treasury's own valuation rules"};
 export const AUTHOR_DESC: Record<string, string> = {"en": "Radif Partners rebuilds the value of Series EE and I savings bonds from the rules written in 31 CFR parts 351 and 359: the $25 and $12.50 accrual units, rounding to the cent, the three-month penalty and the 30-year stop. Every engine run is checked against the redemption tables the Treasury published from 1999 to 2023. Treasury bill yields come from the auction results on Fiscal Data, and state tax schedules from each revenue department. The site sells no bond, account or advice and asks for no e-mail."};

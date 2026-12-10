@@ -4,6 +4,9 @@ on:
   push:
     branches: ['main']
   workflow_dispatch:
+  schedule:
+    # Enchères de T-bills chaque semaine (CONTRIBUTING-DONNEES.md) : les bills de 4 à 26 semaines sont adjugés chaque semaine.
+    - cron: '0 12 * * 2'
 
 permissions:
   contents: read
@@ -27,6 +30,8 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm ci
+      - name: Enchères de T-bills (Fiscal Data + TreasuryDirect)
+        run: node scripts/data/build-auctions.mjs
       - name: Tests du moteur
         run: npx vitest run
       - name: Build (avec contrôle des snippets)
