@@ -1662,10 +1662,10 @@
   "surtax": null,
   "local": null,
   "usInterest": "Deducted on Schedule PIT-ADJ, line 9 'Interest received on U.S. government obligations' (Treasury bills named explicitly) - 2025 PIT-ADJ instructions (https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf).",
-  "sourceUrl": "https://realfile.tax.newmexico.gov/FYI-104.pdf",
+  "sourceUrl": "https://web.archive.org/web/20260106002912id_/https://realfile.tax.newmexico.gov/FYI-104.pdf",
   "sourceTitle": "FYI-104 New Mexico Withholding Tax, Effective January 1, 2026 (Rev. 11/2025), Table 7 Annual",
   "retrieved": "2026-10-19",
-  "note": "Taxable-income thresholds DERIVED from the official 2026 annual withholding table by subtracting its zero-bracket amount (single $8,050, married $16,100 = 2026 standard deduction). Results: single 1.5/3.2/4.3/4.7/4.9/5.9% starting at 0/5,500/16,500/33,500/66,500/210,000; joint at 0/8,000/25,000/50,000/100,000/315,000. These match the fixed (non-indexed) NMSA 7-2-7 schedule for tax years from 2025 (HB 252, 2024). The tax.newmexico.gov rate page is empty and the legislature PDF returned 403. Married filing separately and head of household have their own schedules (HOH uses the joint thresholds in the withholding table)."
+  "note": "Taxable-income thresholds DERIVED from the official 2026 annual withholding table by subtracting its zero-bracket amount (single $8,050, married $16,100 = 2026 standard deduction). Results: single 1.5/3.2/4.3/4.7/4.9/5.9% starting at 0/5,500/16,500/33,500/66,500/210,000; joint at 0/8,000/25,000/50,000/100,000/315,000. These match the fixed (non-indexed) NMSA 7-2-7 schedule for tax years from 2025 (HB 252, 2024). The tax.newmexico.gov rate page is empty and the legislature PDF returned 403. Married filing separately and head of household have their own schedules (HOH uses the joint thresholds in the withholding table). 2026-12-17: the Department removed FYI-104.pdf from realfile.tax.newmexico.gov (404); the same Rev. 11/2025 edition is cited from its Internet Archive capture of 2026-01-06."
  },
  "new-york": {
   "slug": "new-york",

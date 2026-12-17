@@ -275,7 +275,7 @@
     "localBrackets": null,
     "localRate": null,
     "usInterest": "Deducted on Schedule PIT-ADJ, line 9 'Interest received on U.S. government obligations' (Treasury bills named explicitly) - 2025 PIT-ADJ instructions (https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf).",
-    "sourceUrl": "https://realfile.tax.newmexico.gov/FYI-104.pdf",
+    "sourceUrl": "https://web.archive.org/web/20260106002912id_/https://realfile.tax.newmexico.gov/FYI-104.pdf",
     "sourceTitle": "FYI-104 New Mexico Withholding Tax, Effective January 1, 2026 (Rev. 11/2025), Table 7 Annual",
     "localSourceUrl": null,
     "retrieved": "2026-10-19",

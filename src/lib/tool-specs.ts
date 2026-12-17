@@ -348,15 +348,16 @@ export const SPECS: Record<string, (arg?: Record<string, number | string>) => To
   /* Federal tax on savings bond interest */
   bondtax: () => ({
     inputs: [{ id: 'int', label: 'Interest to report', def: 4000, unit: '$', max: 10000000, decimals: 2, help: 'Value when cashed minus price paid' }, { id: 'inc', label: 'Other taxable income', def: 85000, unit: '$', max: 10000000 }, STATUS,
+      { kind: 'choice', id: 'ty', label: 'Tax year', def: '2026', options: [{ value: '2026', label: '2026' }, { value: '2027', label: '2027' }], help: '2027 brackets: Rev. Proc. 2026-35' },
       { kind: 'select', id: 'sx', label: 'State', def: 'new-york', options: STATE_OPTIONS, adv: true }],
     run: (v) => {
-      const int = n(v, 'int'), inc = n(v, 'inc'), stt = status(v);
-      const before = federalTaxOf(inc, stt), after = federalTaxOf(inc + int, stt);
+      const int = n(v, 'int'), inc = n(v, 'inc'), stt = status(v), ty = s(v, 'ty') === '2027' ? 2027 : 2026;
+      const before = federalTaxOf(inc, stt, ty), after = federalTaxOf(inc + int, stt, ty);
       const m = stateMarginal(s(v, 'sx'), inc, stt);
       return {
         label: 'Federal income tax on this interest', value: usd(after - before),
         sub: `Taxed as ordinary income on the return for the year you report it (Form 1099-INT). ${STATES[s(v, 'sx')].name} and its localities cannot tax it.`,
-        rows: [['Federal marginal rate', pct(federalMarginal(inc + int, stt), 0)], ['Share of the interest', pct(int ? (after - before) / int : 0, 1)], [`State tax a bank CD would have cost (${STATES[s(v, 'sx')].name})`, usd(int * m.state)]],
+        rows: [[`Federal marginal rate (${ty} brackets)`, pct(federalMarginal(inc + int, stt, ty), 0)], ['Share of the interest', pct(int ? (after - before) / int : 0, 1)], [`State tax a bank CD would have cost (${STATES[s(v, 'sx')].name})`, usd(int * m.state)]],
       };
     },
   }),
@@ -417,7 +418,7 @@ export const SPECS: Record<string, (arg?: Record<string, number | string>) => To
   }),
 };
 
-function federalTaxOf(inc: number, st: Status) { return federalTaxFn(inc, st); }
+function federalTaxOf(inc: number, st: Status, year: 2026 | 2027 = 2026) { return federalTaxFn(inc, st, year); }
 import { federalTax as federalTaxFn } from './engine/tax';
 /** Education exclusion of Form 8815 (Publication 970): interest × expenses ÷ proceeds, then the 2026 phase-out. */
 export function eduExclusion(proceeds: number, interest: number, expenses: number, magi: number, st: 'other' | 'joint', year: '2027' | '2026' | '2025' = '2026') {

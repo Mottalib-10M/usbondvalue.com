@@ -24,9 +24,11 @@ export function bracketTax(br: Brackets, income: number): number {
   }
   return t;
 }
-export const federalBrackets = (st: Status) => P.tax.brackets[st] as Brackets;
-export const federalMarginal = (taxable: number, st: Status) => marginal(federalBrackets(st), Math.max(0, taxable));
-export const federalTax = (taxable: number, st: Status) => bracketTax(federalBrackets(st), Math.max(0, taxable));
+/** Tax years with federal brackets: 2026 (Rev. Proc. 2025-32) and 2027 (Rev. Proc. 2026-35). */
+export type TaxYear = 2026 | 2027;
+export const federalBrackets = (st: Status, year: TaxYear = 2026) => (year === 2027 ? P.tax.y2027.brackets[st] : P.tax.brackets[st]) as Brackets;
+export const federalMarginal = (taxable: number, st: Status, year: TaxYear = 2026) => marginal(federalBrackets(st, year), Math.max(0, taxable));
+export const federalTax = (taxable: number, st: Status, year: TaxYear = 2026) => bracketTax(federalBrackets(st, year), Math.max(0, taxable));
 
 /** State schedule for a filing status: head of household uses the state's single schedule unless it publishes one. */
 export function stateBrackets(s: StateRow, st: Status): Brackets {

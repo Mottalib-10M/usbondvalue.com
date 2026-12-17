@@ -85,3 +85,17 @@ describe('Education exclusion, 2027 range (Rev. Proc. 2026-35 sec. 3.19)', () =>
     expect(eduExclusion(9000, 3000, 9000, 172600, 'joint', '2026').phase).toBeGreaterThan(0.5);
   });
 });
+
+describe('federal brackets 2027 (Rev. Proc. 2026-35)', () => {
+  it('matches the base amounts printed in the tables and keeps 2026 unchanged', async () => {
+    const { federalTax, federalMarginal } = await import('../src/lib/engine/tax');
+    expect(federalTax(52025, 'single', 2027)).toBeCloseTo(5987, 2);
+    expect(federalTax(104050, 'joint', 2027)).toBeCloseTo(11974, 2);
+    expect(federalTax(69650, 'head', 2027)).toBeCloseTo(7993, 2);
+    expect(federalTax(661375, 'single', 2027)).toBeCloseTo(199237.75, 2);
+    expect(federalTax(100000, 'single', 2027)).toBeCloseTo(16541.5, 2); // 5,987 + 22% × 47,975
+    expect(federalTax(100000, 'single')).toBeCloseTo(16712, 2); // 2026: 1,240 + 4,560 + 22% × 49,600
+    expect(federalMarginal(52000, 'single', 2027)).toBe(0.12);
+    expect(federalMarginal(52000, 'single')).toBe(0.22);
+  });
+});

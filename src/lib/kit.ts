@@ -48,7 +48,7 @@ export const KIT = {
   periods: (series: 'I' | 'EE', issue: string, month: string) => ratePeriods(series, ym(issue), ym(month)).map(([m, r]) => [ymStr(m), r] as [string, number]),
   LAST: ymStr(LAST_ANNOUNCED), NEXT: ymStr(NEXT_ANNOUNCEMENT), BUILD: ymStr(BUILD_MONTH), FINAL_MONTHS,
   bill: (term: string) => LATEST[term], TERMS, termLabel, billBuy, priceFromDiscount, investmentRate,
-  teq: taxEquivalent, fed: (inc: number, st: Status) => federalMarginal(inc, st), fedTax: federalTax,
+  teq: taxEquivalent, fed: (inc: number, st: Status, year: 2026 | 2027 = 2026) => federalMarginal(inc, st, year), fedTax: federalTax,
   stateRate: (slug: string, inc: number, st: Status, local = '') => stateMarginal(slug, inc, st, local), edu: eduExclusion,
   usd, usd2, pct, num: (x: number) => formatNumber(x, 0), dec: (x: number, d = 2) => formatDecimal(x, d), day: (iso: string) => displayDate(iso, 'en-US'),
   month: (s: string) => monthName(ym(s)),
