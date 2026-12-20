@@ -62,7 +62,7 @@ export default function SpecTool({ kind, arg, methodHref, idPrefix = 't', here =
         <ResultCard label={out.label} value={out.value} sub={out.sub}>
           <Rows rows={out.rows} />
           {out.note && <p className="mt-2 text-xs text-navy-600">{out.note}</p>}
-          {out.links?.filter(([, href]) => href !== here).map(([text, href]) => <a key={href} href={href} onClick={() => carry(v)} className="mt-2 flex min-h-11 items-center text-sm font-medium text-accent-700 underline">{text}</a>)}
+          {out.links?.filter(([, href]) => href !== here).map(([text, href, extra]) => <a key={href} href={href} onClick={() => carry({ ...v, ...extra })} className="mt-2 flex min-h-11 items-center text-sm font-medium text-accent-700 underline">{text}</a>)}
           <ShareRow methodHref={methodHref} />
         </ResultCard>
       </div>

@@ -307,7 +307,8 @@ export const SPECS: Record<string, (arg?: Record<string, number | string>) => To
       const b = { cost: Math.round(face * a.price) / 100 };
       return {
         label: `${termLabel(a.term)} bill, auction of ${longDate(a.auction)}`, value: pct(a.investment / 100, 3),
-        sub: `Investment rate (bond-equivalent yield). You pay ${usd2(b.cost)} and receive ${usd(face)} on ${longDate(a.maturity)}.`,
+        sub: `Investment rate (bond-equivalent yield). You pay ${usd2(b.cost)} and receive ${usd(face)} on ${longDate(a.maturity)}. Source: Treasury auction results on Fiscal Data, read ${longDate(AUCTIONS_BUILT)}.`,
+        links: [[`Work out this ${termLabel(a.term)} bill in the T-bill calculator`, '/en/t-bill-calculator/', { d: a.discount }]],
         rows: [['Discount rate', pct(a.discount / 100, 3)], ['Price per $100', formatDecimal(a.price, 6)], ['Interest at maturity', usd2(face - b.cost)], ['Days to maturity', String(days || '')], ['Issue date', longDate(a.issue)]],
         table: { caption: `Latest auction of each term (Fiscal Data, read ${longDate(AUCTIONS_BUILT)})`, headers: ['Term', 'Auction', 'Discount', 'Investment rate', 'Price per $100'], rows: TERMS.map((t) => [termLabel(t), longDate(LATEST[t].auction), pct(LATEST[t].discount / 100, 3), pct(LATEST[t].investment / 100, 3), formatDecimal(LATEST[t].price, 6)]), align: ['l', 'l', 'r', 'r', 'r'] },
       };

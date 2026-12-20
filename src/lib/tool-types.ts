@@ -17,6 +17,7 @@ export interface ToolOut {
   table?: { caption?: string; headers: string[]; rows: string[][]; align?: Array<'l' | 'r'> };
   note?: string;
   /** Links of the result to the page that continues it: [text, path]. The tool hands the visitor's choices over in sessionStorage. */
-  links?: Array<[string, string]>;
+  /** [text, href, values carried to the next tool on top of this tool's own inputs] */
+  links?: Array<[string, string, Record<string, number | string>?]>;
 }
 export interface ToolSpec { inputs: Input[]; run: (v: V) => ToolOut }
