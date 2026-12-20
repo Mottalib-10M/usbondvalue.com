@@ -24,6 +24,11 @@ const zeroFrom = FT[z0][0], zeroTo = prevMonth(endOf(z1));
 const neg = W.filter((w) => w.inflation < 0);
 const rows = W.slice(-12).reverse().map((w) => [sixMonths(w.from), K.pct(w.fixed), K.pct(w.inflation), `<strong>${K.pct(K.composite(w.fixed, w.inflation))}</strong>`]);
 
+// Reset calendar: a bond changes rate on the first day of its issue month and six months later; the change that falls
+// from May to October takes the May 1 announcement, the one from November to April the November 1 announcement.
+const MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const RESET = MN.map((name, k) => { const a = k, b = (k + 6) % 12; const may = a >= 4 && a <= 9 ? a : b, nov = may === a ? b : a; return [name, `${MN[may]} 1`, `${MN[nov]} 1`]; });
+
 export default defineGuide({
   id: 'i-bond-rates',
   group: 'ibond',
@@ -55,6 +60,8 @@ ${h.mini('rate', { t: 'Rate of an I bond in any month', p: ['im', 'iy'], d: { iy
 
 <h2>Your bond's rate, month by month</h2>
 <p>Interest is added on the first day of each month, and the rate changes only every six months from the issue month. A bond bought in January 2022 had its periods start in January and July; it took the November 2025 inflation rate in January 2026 and the May 2026 one in July 2026. That is why two people holding I bonds can see different rates on the same day even with the same fixed rate. The calculator above lists every period of your bond so far, so you can see what it earned in each half-year and what it earns now.</p>
+<p>The calendar below gives, for each issue month, the two days of the year on which a bond changes rate, and which announcement it then takes. A January bond is the one that waits longest after a May announcement: two months, until July 1. Pick your issue month and year in the calculator at the top of this page to see the rate itself; its link "What is this bond worth in dollars?" then opens the value calculator with the same month and year.</p>
+${h.table(['Issue month', 'Takes the May 1 rate on', 'Takes the November 1 rate on'], RESET, 'When an I bond you already hold changes rate: every six months from its issue month (TreasuryDirect, I bonds interest rates).', ['l', 'l', 'l'])}
 <p>For values in dollars rather than rates, the ${h.a('savings-bond-value', 'savings bond value table')} and the home page calculator apply these rates to the Treasury's valuation rules, with the three-month penalty for bonds under five years old.</p>
 
 <h2>The fixed rate decides the long run</h2>
