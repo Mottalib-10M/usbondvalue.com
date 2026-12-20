@@ -27,7 +27,9 @@ export function parseLocaleNumber(input: string): number {
   // Détecte le séparateur décimal : le dernier des deux symboles
   const lastComma = cleaned.lastIndexOf(','), lastDot = cleaned.lastIndexOf('.');
   let s = cleaned;
-  if (lastComma > lastDot) s = cleaned.replace(/\./g, '').replace(',', '.');
+  // US grouping, the format of this site: "1,000,000" or "1,000,000.50" (it was read as 1: comma taken for a decimal point).
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(cleaned)) s = cleaned.replace(/,/g, '');
+  else if (lastComma > lastDot) s = cleaned.replace(/\./g, '').replace(',', '.');
   // « 35.000 » en danois, néerlandais ou allemand : point séparateur de milliers, pas décimal.
   else if (/^-?\d{1,3}(\.\d{3})+$/.test(cleaned)) s = cleaned.replace(/\./g, '');
   else s = cleaned.replace(/,/g, '');

@@ -70,6 +70,9 @@ export function bondReport(series: Series, issue: YM, n: YM, form: 'paper' | 'el
   const base = { series, issue, n, form, amount, penalty: false, penaltyCost: 0, cashable: false, cashFrom: issue + (issue <= ym('2003-01') ? 6 : 12), stopped: n >= finalMonth, finalMonth, projected: false };
   if (issue < first || issue > last) return { ...base, ok: false, reason: issue < first ? `No ${SERIES_LABEL[series]} bond was issued before ${longMonth(first)}.` : `${SERIES_LABEL[series]} bonds stopped selling in ${longMonth(last)}.` };
   if (n < issue) return { ...base, ok: false, reason: 'The month you value the bond is before its issue month.' };
+  // TreasuryDirect: paper EE bonds were issued "between 1980 and 2012"; "As of January 1, 2025, I bonds are only available electronically."
+  if (form === 'paper' && series === 'EE' && yearOf(issue) > 2012) return { ...base, ok: false, reason: `Paper EE bonds were issued from 1980 to 2012. An EE bond of ${longMonth(issue)} is electronic: choose "Electronic".` };
+  if (form === 'paper' && series === 'I' && issue >= ym('2025-01')) return { ...base, ok: false, reason: `Since January 1, 2025, I bonds are electronic only. An I bond of ${longMonth(issue)} is electronic: choose "Electronic".` };
   const f: 'paper' | 'electronic' = series === 'E' || series === 'SN' ? 'paper' : form;
   let r = bondValue(series, issue, n, f, amount);
   let projected = false;
@@ -107,19 +110,26 @@ function bondOut(r: BondReport, title: string): ToolOut {
   if (!r.ok) return { label: title, value: 'n/a', sub: r.reason, rows: [] };
   const rows: Array<[string, string, number?]> = [];
   rows.push([r.form === 'paper' && r.series !== 'I' ? `Issue price (${r.series === 'EE' ? 'half' : r.series === 'E' ? 'three quarters' : '81%'} of face value)` : 'Price paid', usd2(r.price!)]);
-  rows.push(['Interest earned', usd2(r.interest!)]);
+  rows.push([r.penalty ? 'Interest earned, after the penalty' : 'Interest earned', usd2(r.interest!)]);
   if (r.frozen) rows.push(['Interest stopped', longMonth(r.finalMonth)]);
   else if (r.stopped) rows.push(['Stopped earning interest', longMonth(r.finalMonth)]);
   else {
+    if (r.penalty) rows.push(['Value before the penalty', usd2(cents(r.value! + r.penaltyCost))]);
+    rows.push([r.penalty ? 'Three-month penalty, already taken off above' : 'Penalty', r.penalty ? usd2(r.penaltyCost) : 'none after 5 years']);
     rows.push(['Rate in this period', r.rate === undefined ? 'n/a' : pct(r.rate)]);
-    rows.push([r.penalty ? 'Three-month penalty already taken off' : 'Penalty', r.penalty ? usd2(r.penaltyCost) : 'none after 5 years']);
+    // A fixed-rate EE bond (issued since May 2005) has no rate change to wait for.
+    if (r.series === 'I' || (r.series === 'EE' && r.issue < ym('2005-05'))) rows.push(['Rate changes next', longMonth(nextReset(r.issue, r.n))]);
+    // The month after, when its rate is already announced: the jump at five years shows here.
+    const nx = bondReport(r.series, r.issue, r.n + 1, r.form, r.amount);
+    if (nx.ok && !r.projected) rows.push([`Value on ${day1(r.n + 1)}`, `${usd2(nx.value!)}${r.penalty && !nx.penalty ? ', no penalty' : ''}`]);
+    if (r.penalty) rows.push(['Penalty ends', longMonth(r.issue + 60)]);
     if (r.om && r.n < r.om) rows.push(['Original maturity (value at least doubled)', longMonth(r.om)]);
     rows.push(['Final maturity (interest stops)', longMonth(r.finalMonth)]);
   }
   const sub = !r.cashable ? notCashable(r)
     : r.floor ? 'At least this much: EE bonds issued June 1993 to April 1995 earn a minimum of 4% a year over 30 years (31 CFR 351); the Treasury stopped publishing their table in May 2023.'
     : r.frozen ? `Final value from the Treasury redemption table of ${FROZEN_TABLE.slice(0, 7) === '2023-05' ? 'May 2023' : FROZEN_TABLE}; it no longer grows.`
-    : `${r.form === 'paper' ? 'Paper' : 'Electronic'} ${SERIES_LABEL[r.series]} bond issued ${longMonth(r.issue)}, value on ${day1(r.n)}${r.projected ? ' (projection at the current rate, not an official value)' : ''}.`;
+    : `${r.form === 'paper' ? 'Paper' : 'Electronic'} ${SERIES_LABEL[r.series]} bond issued ${longMonth(r.issue)}, value on ${day1(r.n)}${r.projected ? ' (projection at the current rate, not an official value)' : ''}.${r.penalty ? ' The penalty is already taken off: do not subtract it again.' : ''}${r.stopped ? '' : r.series === 'I' ? ' An I bond earns a fixed rate plus an inflation rate that changes every six months.' : r.series === 'EE' && r.issue >= ym('2005-05') ? ` An EE bond earns one fixed rate${r.om && r.n < r.om ? ` and is worth at least ${r.form === 'paper' ? 'its face value' : 'twice its price'} at original maturity` : ''}: no inflation part.` : ''}`;
   return { label: title, value: usd2(r.value!), sub, rows };
 }
 function monthTable(series: Series, issue: YM, from: YM, form: 'paper' | 'electronic', amount: number, count = 12): ToolOut['table'] | undefined {
@@ -150,6 +160,8 @@ export const SPECS: Record<string, (arg?: Record<string, number | string>) => To
       const out = bondOut(r, 'What your bond is worth');
       if (r.ok && !r.frozen) out.table = monthTable(sr, r.issue, r.n, r.form, r.amount);
       out.note = r.ok && !r.frozen ? 'Method of 31 CFR 351 and 359, checked against every Treasury redemption table published from 1999 to 2023.' : undefined;
+      if (r.ok && !r.stopped && sr === 'I') out.links = [['Which rate does this I bond earn, period by period?', '/en/i-bond-rates/']];
+      if (r.ok && !r.stopped && sr === 'EE' && r.om && r.n < r.om) out.links = [['When does this EE bond double?', '/en/ee-bond-doubling/']];
       return out;
     },
   }),
@@ -178,8 +190,9 @@ export const SPECS: Record<string, (arg?: Record<string, number | string>) => To
       const om = sr === 'EE' ? eeOriginalMaturity(issue) : undefined;
       if (om && m < issue + om) rows.push(['Doubling date (original maturity)', longMonth(issue + om)]);
       const table = periods.length > 1 ? { caption: 'Every rate period of this bond so far', headers: ['Period from', 'Annual rate'], rows: periods.slice(-12).reverse().map(([st, r]) => [monthShort(st), pct(r)]), align: ['l', 'r'] as Array<'l' | 'r'> } : undefined;
-      if (!cur) return { label: 'Rate your bond earns', value: 'not yet set', sub: `The rate for the period starting ${longMonth(issue + Math.floor((m - issue) / 6) * 6)} is announced ${sr === 'I' ? `on ${day1(NEXT_ANNOUNCEMENT)}` : 'with the next Treasury announcement'}.`, rows, table };
-      return { label: 'Rate your bond earns', value: pct(cur[1]), sub: `${SERIES_LABEL[sr]} bond issued ${longMonth(issue)}, rate in ${longMonth(m)}.`, rows, table };
+      const links: Array<[string, string]> = [['What is this bond worth in dollars?', '/en/']];
+      if (!cur) return { links, label: 'Rate your bond earns', value: 'not yet set', sub: `The rate for the period starting ${longMonth(issue + Math.floor((m - issue) / 6) * 6)} is announced ${sr === 'I' ? `on ${day1(NEXT_ANNOUNCEMENT)}` : 'with the next Treasury announcement'}.`, rows, table };
+      return { links, label: 'Rate your bond earns', value: pct(cur[1]), sub: `${SERIES_LABEL[sr]} bond issued ${longMonth(issue)}, rate in ${longMonth(m)}. This is the rate of a bond already held, not the rate of bonds sold today.`, rows, table };
     },
   }),
   /* The November 1, 2026 I bond rate */

@@ -99,3 +99,70 @@ describe('federal brackets 2027 (Rev. Proc. 2026-35)', () => {
     expect(federalMarginal(52000, 'single')).toBe(0.22);
   });
 });
+
+/* Tester cases of 2026-12-20: the last month before five years, and the edges at 12, 60, 240 and 360 months. */
+import { bondReport, getTool } from '../src/lib/tool-specs';
+describe('edges of a bond life (tester cases of 2026-12-20)', () => {
+  const R = (sr: 'I' | 'EE', issue: string, at: string, fm: 'paper' | 'electronic' = 'electronic', amt = 1000) => bondReport(sr, ym(issue), ym(at), fm, amt);
+  const add = (m: string, k: number) => { const n = ym(m) + k; return `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, '0')}`; };
+  it('I bond of January 2022 on December 1, 2026: $1,233.20 for $1,000 with $10.40 already taken off; twice that for $2,000', () => {
+    const a = R('I', '2022-01', '2026-12'), b = R('I', '2022-01', '2026-12', 'electronic', 2000);
+    expect([a.value, a.penaltyCost, a.penalty]).toEqual([1233.2, 10.4, true]);
+    expect([b.value, b.penaltyCost]).toEqual([2466.4, 20.8]);
+  });
+  it('month 59 to month 60: the penalty ends and the value steps up by more than one month of interest', () => {
+    const a = R('I', '2022-01', '2026-12'), b = R('I', '2022-01', '2027-01');
+    expect(b.penalty).toBe(false); expect(b.penaltyCost).toBe(0);
+    expect(b.value).toBe(1246.8);
+    expect(b.value! - a.value!).toBeGreaterThan(a.penaltyCost);
+  });
+  it('month 11 to month 12: valued but not cashable, then cashable (I and EE, paper and electronic)', () => {
+    for (const [sr, issue, fm] of [['I', '2022-01', 'electronic'], ['EE', '2022-01', 'electronic'], ['I', '2010-03', 'paper'], ['EE', '2008-03', 'paper']] as const) {
+      expect(R(sr, issue, add(issue, 11), fm).cashable, `${sr} ${issue} m11`).toBe(false);
+      expect(R(sr, issue, add(issue, 12), fm).cashable, `${sr} ${issue} m12`).toBe(true);
+    }
+  });
+  it('month 239 to month 240: an EE bond of June 2003 or later is worth at least twice its price (electronic) or its face (paper)', () => {
+    expect(R('EE', '2010-05', add('2010-05', 239)).value).toBeLessThan(2000);
+    expect(R('EE', '2010-05', add('2010-05', 240)).value).toBeGreaterThanOrEqual(2000);
+    expect(R('EE', '2010-05', add('2010-05', 239), 'paper').value).toBeLessThan(1000);
+    expect(R('EE', '2010-05', add('2010-05', 240), 'paper').value).toBeGreaterThanOrEqual(1000);
+  });
+  it('month 359 to month 360: interest stops at 30 years and the value no longer moves (old EE, paper)', () => {
+    const a = R('EE', '1996-02', add('1996-02', 359), 'paper'), b = R('EE', '1996-02', add('1996-02', 360), 'paper'), c = R('EE', '1996-02', add('1996-02', 372), 'paper');
+    expect([a.stopped, b.stopped]).toEqual([false, true]);
+    expect(c.value).toBe(b.value);
+  });
+  it('no value before the issue month; no paper EE bond after 2012, no paper I bond from January 2025', () => {
+    expect(R('I', '2022-01', '2021-12').ok).toBe(false);
+    expect(R('EE', '2012-01', '2026-12', 'paper').ok).toBe(true);
+    expect(R('EE', '2013-01', '2026-12', 'paper').reason).toMatch(/Paper EE bonds were issued from 1980 to 2012/);
+    expect(R('I', '2024-12', '2026-12', 'paper').ok).toBe(true);
+    expect(R('I', '2025-01', '2026-12', 'paper').reason).toMatch(/electronic only/);
+  });
+  it('result card: value before the penalty, the penalty, the next month and the end of the penalty are on separate lines; EE lines go when the series is I again', () => {
+    const run = (sr: string) => getTool('bond').run({ sr, fm: 'electronic', im: '1', iy: '2022', amt: 1000, am: '12', ay: '2026', pj: 'no' });
+    const i = run('I'), e = run('EE'), back = run('I');
+    const row = (o: ReturnType<typeof run>, l: string) => o.rows.find((r) => r[0] === l)?.[1];
+    expect(i.value).toBe('$1,233.20');
+    expect(row(i, 'Value before the penalty')).toBe('$1,243.60');
+    expect(row(i, 'Three-month penalty, already taken off above')).toBe('$10.40');
+    expect(row(i, 'Value on January 1, 2027')).toBe('$1,246.80, no penalty');
+    expect(row(i, 'Penalty ends')).toBe('January 2027');
+    expect(row(i, 'Rate changes next')).toBe('January 2027');
+    expect(e.value).toBe('$1,007.20');
+    expect(row(e, 'Original maturity (value at least doubled)')).toBe('January 2042');
+    expect(row(e, 'Rate changes next')).toBeUndefined();
+    expect(back).toEqual(i);
+    expect(JSON.stringify(back)).not.toMatch(/doubl|EE/);
+    expect(JSON.stringify([i, e])).not.toMatch(/serial/i);
+  });
+});
+
+import { parseLocaleNumber } from '../src/lib/format';
+describe('amount field', () => {
+  it('reads an amount typed or pasted with US separators ("5,000" was read as 5)', () => {
+    expect(parseLocaleNumber('5,000')).toBe(5000); expect(parseLocaleNumber('1,000,000')).toBe(1e6); expect(parseLocaleNumber('$10,000.50')).toBe(10000.5);
+    expect(parseLocaleNumber('1000')).toBe(1000); expect(parseLocaleNumber('25.50')).toBe(25.5); expect(parseLocaleNumber('')).toBe(0);
+  });
+});

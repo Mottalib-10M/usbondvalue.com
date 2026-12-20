@@ -6,4 +6,4 @@ interface Props { kind: string; arg?: Record<string, number | string>; idPrefix?
 const { kind, arg, idPrefix = 't' } = Astro.props;
 const methodHref = route('method', 'en');
 ---
-<SpecTool client:load kind={kind} arg={arg ? JSON.stringify(arg) : undefined} methodHref={methodHref} idPrefix={idPrefix} />
+<SpecTool client:load kind={kind} arg={arg ? JSON.stringify(arg) : undefined} methodHref={methodHref} idPrefix={idPrefix} here={Astro.url.pathname} />

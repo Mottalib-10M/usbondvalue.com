@@ -7,14 +7,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import NumberField from '../ui/NumberField';
 import SelectField from '../ui/SelectField';
-import { Choice, ResultCard, Rows, ShareRow } from './parts';
+import { Choice, ResultCard, Rows, ShareRow, done, carry, carried } from './parts';
 import { readParams, updateURL } from '../../lib/url-state';
 import { getTool } from '../../lib/tool-specs';
 import type { Input, V } from '../../lib/tool-types';
 
-interface Props { kind: string; arg?: string; methodHref?: string; idPrefix?: string }
+interface Props { kind: string; arg?: string; methodHref?: string; idPrefix?: string; /** Path of the page: a result link to the page itself is left out. */ here?: string }
 
-export default function SpecTool({ kind, arg, methodHref, idPrefix = 't' }: Props) {
+export default function SpecTool({ kind, arg, methodHref, idPrefix = 't', here = '' }: Props) {
   const spec = useMemo(() => getTool(kind, arg ? JSON.parse(arg) : undefined), [kind, arg]);
   const defaults = useMemo(() => Object.fromEntries(spec.inputs.map((i) => [i.id, i.def])) as V, [spec]);
   const [v, setV] = useState<V>(defaults);
@@ -24,8 +24,10 @@ export default function SpecTool({ kind, arg, methodHref, idPrefix = 't' }: Prop
     const next: V = { ...defaults };
     const fixed: Record<string, unknown> = arg ? JSON.parse(arg) : {};
     for (const i of spec.inputs) if (i.now && fixed[i.id] === undefined) next[i.id] = String(i.now === 'm' ? today.getMonth() + 1 : today.getFullYear());
+    // Choices carried from the page the visitor came from (a link of its result), then a shared link: same checks for both.
+    const c = carried();
     for (const i of spec.inputs) {
-      const x = u.get(i.id);
+      const x = u.get(i.id) ?? (c[i.id] === undefined ? null : String(c[i.id]));
       if (x === null) continue;
       if (i.kind === 'choice' || i.kind === 'select') { if (i.options.some((o) => o.value === x)) next[i.id] = x; }
       else { const f = parseFloat(x); if (!isNaN(f)) next[i.id] = Math.min(f, i.max ?? Infinity); }
@@ -34,7 +36,7 @@ export default function SpecTool({ kind, arg, methodHref, idPrefix = 't' }: Prop
   }, []);
   useEffect(() => updateURL(v as Record<string, string | number>), [v]);
   const out = useMemo(() => spec.run(v), [v, spec]);
-  const set = (id: string) => (x: number | string) => setV((o) => ({ ...o, [id]: x }));
+  const set = (id: string) => (x: number | string) => { setV((o) => ({ ...o, [id]: x })); done(kind); };
   const field = (i: Input) => {
     if (i.showIf && String(v[i.showIf.id]) !== i.showIf.is) return null;
     const id = `${idPrefix}-${i.id}`;
@@ -50,15 +52,17 @@ export default function SpecTool({ kind, arg, methodHref, idPrefix = 't' }: Prop
         <form className="grid content-start grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
           {main.map(field)}
           {adv.length > 0 && (
-            <details className="sm:col-span-2 rounded-lg border border-navy-200 px-3 py-2">
-              <summary className="cursor-pointer text-sm font-medium text-navy-700">More options</summary>
-              <div className="mt-3 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">{adv.map(field)}</div>
+            <details className="sm:col-span-2 rounded-lg border border-navy-200 px-3">
+              {/* 45 px tall: the whole line opens the options (touch target). */}
+              <summary className="cursor-pointer py-3 text-sm font-medium text-navy-700">More options</summary>
+              <div className="mb-3 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">{adv.map(field)}</div>
             </details>
           )}
         </form>
         <ResultCard label={out.label} value={out.value} sub={out.sub}>
           <Rows rows={out.rows} />
           {out.note && <p className="mt-2 text-xs text-navy-600">{out.note}</p>}
+          {out.links?.filter(([, href]) => href !== here).map(([text, href]) => <a key={href} href={href} onClick={() => carry(v)} className="mt-2 flex min-h-11 items-center text-sm font-medium text-accent-700 underline">{text}</a>)}
           <ShareRow methodHref={methodHref} />
         </ResultCard>
       </div>

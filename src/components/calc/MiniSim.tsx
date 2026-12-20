@@ -9,6 +9,7 @@ import NumberField from '../ui/NumberField';
 import SelectField from '../ui/SelectField';
 import { getTool } from '../../lib/tool-specs';
 import type { V } from '../../lib/tool-types';
+import { done } from './parts';
 
 interface Props { kind: string; href?: string; /** JSON: { t: title, p: [input ids shown], d: { default overrides } } */ arg?: string }
 
@@ -20,7 +21,7 @@ export default function MiniSim({ kind, href, arg }: Props) {
   // After mount only: inputs dated "this month" move to the visitor's month (first render = build month).
   useEffect(() => { const d = new Date(); const now = spec.inputs.filter((i) => i.now && !(a.d && a.d[i.id] !== undefined)); if (now.length) setV((o) => ({ ...o, ...Object.fromEntries(now.map((i) => [i.id, String(i.now === 'm' ? d.getMonth() + 1 : d.getFullYear())])) })); }, [spec]);
   const out = useMemo(() => spec.run(v), [v, spec]);
-  const set = (id: string) => (x: number | string) => setV((o) => ({ ...o, [id]: x }));
+  const set = (id: string) => (x: number | string) => { setV((o) => ({ ...o, [id]: x })); done(kind); };
   return (
     <div data-chrome data-mini={kind} className="not-prose rechner-mini my-8 rounded-xl border border-accent-200 bg-white p-4 shadow-sm sm:p-5">
       <p className="text-base font-semibold text-navy-900">{a.t ?? out.label}</p>

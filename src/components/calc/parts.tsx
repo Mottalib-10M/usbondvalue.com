@@ -52,3 +52,19 @@ export function ShareRow({ methodHref, note }: { methodHref?: string; note?: str
     </div>
   );
 }
+
+/** The one success event (2026-12-20): sent once per page and per tab session, on the visitor's first change of a
+ *  field. Never at load, on the default values or on a reload. It names the calculator, nothing else: no input, no amount. */
+export const done = (kind: string) => {
+  try {
+    const k = `ubv-ok:${location.pathname}`;
+    if (sessionStorage.getItem(k)) return;
+    sessionStorage.setItem(k, '1');
+    (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'calculation_done', { tool: kind });
+  } catch { /* storage refused: no event */ }
+};
+/** Choices handed to the next page when the visitor follows a link of the result: sessionStorage, read once then
+ *  removed. Nothing goes in the address or in an event. */
+const CARRY = 'ubv-carry';
+export const carry = (v: Record<string, number | string>) => { try { sessionStorage.setItem(CARRY, JSON.stringify(v)); } catch { /* no storage: the next page shows its example */ } };
+export const carried = (): Record<string, unknown> => { try { const raw = sessionStorage.getItem(CARRY); if (!raw) return {}; sessionStorage.removeItem(CARRY); const v = JSON.parse(raw); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
