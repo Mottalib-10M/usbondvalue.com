@@ -109,7 +109,7 @@ const notCashable = (r: BondReport) => `Too early to cash: a bond can be cashed 
 function bondOut(r: BondReport, title: string): ToolOut {
   if (!r.ok) return { label: title, value: 'n/a', sub: r.reason, rows: [] };
   const rows: Array<[string, string, number?]> = [];
-  rows.push([r.form === 'paper' && r.series !== 'I' ? `Issue price (${r.series === 'EE' ? 'half' : r.series === 'E' ? 'three quarters' : '81%'} of face value)` : 'Price paid', usd2(r.price!)]);
+  rows.push([r.form === 'paper' && r.series !== 'I' ? `Price paid when new (${r.series === 'EE' ? 'half' : r.series === 'E' ? 'three quarters' : '81%'} of face value)` : 'Price paid', usd2(r.price!)]);
   rows.push([r.penalty ? 'Interest earned, after the penalty' : 'Interest earned', usd2(r.interest!)]);
   if (r.frozen) rows.push(['Interest stopped', longMonth(r.finalMonth)]);
   else if (r.stopped) rows.push(['Stopped earning interest', longMonth(r.finalMonth)]);

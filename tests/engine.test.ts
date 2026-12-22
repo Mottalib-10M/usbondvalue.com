@@ -51,6 +51,10 @@ describe('31 CFR 351, Series EE', () => {
     const r = value100('EE', ym('2005-05'), ym('2025-05'), 'paper');
     expect(r.v100).toBeGreaterThanOrEqual(100);
   });
+  it('naive test 2026-12-21: a $500 paper EE of May 2005 cost $250 (half of face) and is worth $528.40 on Dec 1, 2026', () => {
+    const r = bondValue('EE', ym('2005-05'), ym('2026-12'), 'paper', 500);
+    expect([r.price, r.rate, bondValue('EE', ym('2005-05'), ym('2025-05'), 'paper', 500).value, r.value]).toEqual([250, 0.035, 500, 528.4]);
+  });
   it('a 0.10 % EE bond of 2015 jumps to twice its price at 20 years (2035), not before', () => {
     const issue = ym('2015-06');
     const before = bondValue('EE', issue, issue + 239, 'electronic', 1000, 0.001);
